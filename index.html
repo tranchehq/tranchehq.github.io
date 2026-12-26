@@ -9,7 +9,9 @@
 <meta property="og:title" content="Tranche: code review for AI-sized pull requests">
 <meta property="og:description" content="Split a big pull request into pieces. After the next push, read only what changed.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="og.png">
+<meta property="og:image" content="https://tranchehq.github.io/og.png">
+<meta property="og:url" content="https://tranchehq.github.io/">
+<link rel="canonical" href="https://tranchehq.github.io/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,16 +39,14 @@ header a:hover{text-decoration:underline}
 .logo svg{width:24px;height:24px}
 nav{display:flex;gap:32px;font-size:14px}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
-.btn:hover,.btn.alt{background:#fff;color:var(--ink)}
-.btn.alt:hover{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:inherit;font-size:14px;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink)}
 
 .hero{min-height:calc(100svh - 60px);display:flex;flex-direction:column;padding:0 var(--gut) clamp(28px,4vw,52px)}
 .stage{position:relative;flex:1;min-height:clamp(270px,46vh,560px);margin:0 calc(var(--gut)*-1)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .cap{display:flex;align-items:center;gap:16px;margin-bottom:clamp(22px,3vw,40px);font-size:13px;color:var(--soft)}
 .cap span{flex:1}
-.cap button{font:inherit;background:none;border:0;color:inherit;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .lead{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 7vw;align-items:end}
 .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 
@@ -92,8 +92,6 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
 .steps li{padding:20px 0;border-bottom:1px solid #333;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
 .steps span{color:#b4b4b4;font-size:14px;grid-column:1/-1}
 .steps code{font:inherit;overflow-wrap:anywhere}
-.steps button{font:inherit;font-size:13px;color:#fff;background:none;border:1px solid #555;min-height:44px;min-width:84px;cursor:pointer}
-.steps button:hover{background:#fff;color:#000}
 
 .know dl{border-top:1px solid var(--line);margin-top:clamp(28px,4vw,48px)}
 .know dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px 6vw;padding:22px 0;border-bottom:1px solid var(--line)}
@@ -109,7 +107,7 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
  nav a:not(:last-child){display:none}
  .stage{min-height:38svh}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cap button{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -122,12 +120,12 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
 <main id="main">
 <div class="hero">
  <div class="stage"><canvas id="block" role="img" aria-label="A solid block of code separates into five slices. One slice lifts out and turns orange because it changed."></canvas></div>
- <div class="cap"><span id="cap">One pull request, 719 lines</span><button id="pause" type="button">Pause</button></div>
+ <div class="cap"><span id="cap">One pull request, 719 lines</span></div>
  <div class="lead">
   <h1>Code review for <span style="white-space:nowrap">AI-sized</span> pull requests.</h1>
   <div>
    <p>Tranche splits a big pull request into pieces you can review in order, and remembers what you've read. After the next push, you read only what changed.</p>
-   <div class="acts"><a class="btn" href="#start">Get started</a><a class="btn alt" href="https://github.com/tranchehq/tranche/tree/main/examples">See real reports</a></div>
+   <div class="acts"><span class="btn">Get started</span><span class="btn alt">See real reports</span></div>
   </div>
  </div>
 </div>
@@ -197,10 +195,10 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
  <div class="grid">
   <div><h2>Try it on your next big pull request</h2><p>Free and open source. Nothing is posted to GitHub unless you ask.</p><p>You need Node 22.18+, Git, the <a href="https://cli.github.com">GitHub CLI</a> and <a href="https://claude.com/claude-code">Claude Code</a>, plus Python 3 for pull requests with Python files.</p></div>
   <ol class="steps">
-   <li><span>Install</span><code>npm install -g github:tranchehq/tranche</code><button type="button">Copy</button></li>
-   <li><span>Split a pull request</span><code>tranche https://github.com/owner/repo/pull/123</code><button type="button">Copy</button></li>
-   <li><span>Approve the pieces you've read</span><code>tranche approve https://github.com/owner/repo/pull/123 1 3</code><button type="button">Copy</button></li>
-   <li><span>Send one back</span><code>tranche changes https://github.com/owner/repo/pull/123 2 --note "why"</code><button type="button">Copy</button></li>
+   <li><span>Install</span><code>npm install -g github:tranchehq/tranche</code></li>
+   <li><span>Split a pull request</span><code>tranche https://github.com/owner/repo/pull/123</code></li>
+   <li><span>Approve the pieces you've read</span><code>tranche approve https://github.com/owner/repo/pull/123 1 3</code></li>
+   <li><span>Send one back</span><code>tranche changes https://github.com/owner/repo/pull/123 2 --note "why"</code></li>
   </ol>
  </div>
 </section>
@@ -225,10 +223,10 @@ const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 
 // The hero: a block of code, ray traced into characters. Slice widths are the five real pieces of cli/cli #15310.
-const cv = document.getElementById('block'), g = cv.getContext('2d'), cap = document.getElementById('cap'), btn = document.getElementById('pause');
+const cv = document.getElementById('block'), g = cv.getContext('2d'), cap = document.getElementById('cap');
 const SIZES = [143, 145, 82, 125, 224], W = 4.3, H = 1.05, D = .85, HOT = 3, LOOP = 15;
 const says = [[0, 'One pull request, 719 lines'], [2.6, 'Five pieces, in the order to read them'], [7.2, 'After the next push, read only what changed'], [13, 'One pull request, 719 lines']];
-let w, h, cols, rows, cw, ch, t = 0, last = 0, run = !still, seen = true;
+let w, h, cols, rows, cw, ch, t = 0, last = 0, run = !still, seen = true, played = 0;
 const size = () => {
   const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
   const f = Math.max(6.5, Math.min(12, w / 145)); g.font = `500 ${f}px ${FONT}`; g.textBaseline = 'top'; cw = g.measureText('M').width; ch = f * 1.12; cols = Math.ceil(w / cw); rows = Math.ceil(h / ch); draw();
@@ -273,9 +271,8 @@ const draw = () => {
   for (const [col, rs] of [['#c4c4c4', pale], ['#8d8d8d', mid], ['#0b0b0b', ink], ['#e2470f', hot]]) { g.fillStyle = col; rs.forEach((s, i) => { if (s.trim()) g.fillText(s, 0, i * ch); }); }
   const now = says.findLast((s) => t >= s[0])[1]; if (cap.textContent !== now) cap.textContent = now;
 };
-const tick = (n) => { if (run && seen && n - last > 40) { t = (t + Math.min(.1, (n - last) / 1000)) % LOOP; last = n; draw(); } requestAnimationFrame(tick); };
+const tick = (n) => { if (run && seen && n - last > 40) { t += Math.min(.1, (n - last) / 1000); last = n; if (t >= LOOP) { t -= LOOP; played++; } if (played === 2 && t > 9.5) run = false; draw(); } if (run) requestAnimationFrame(tick); };
 if (still) t = 9.5;
-btn.onclick = () => { run = !run; btn.textContent = run ? 'Pause' : 'Play'; };
 const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); eye.observe(cv);
 
 // Quiet character texture behind the product windows.
@@ -289,10 +286,6 @@ document.fonts.load(`500 12px ${FONT}`).finally(all);
 const fit = new ResizeObserver(all); fit.observe(cv.parentElement);
 if (!still) requestAnimationFrame(tick);
 
-for (const b of document.querySelectorAll('.steps button')) b.onclick = async () => {
-  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select it'; }
-  setTimeout(() => (b.textContent = 'Copy'), 1600);
-};
 }
 </script>
 </body>
