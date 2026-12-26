@@ -202,6 +202,7 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
   <ol class="steps">
    <li><span>Install</span><code>npm install -g github:tranchehq/tranche</code></li>
    <li><span>Split a pull request</span><code>tranche https://github.com/owner/repo/pull/123</code></li>
+   <li><span>Or split a local branch</span><code>tranche main..my-branch</code></li>
    <li><span>Approve the pieces you've read</span><code>tranche approve https://github.com/owner/repo/pull/123 1 3</code></li>
    <li><span>Send one back</span><code>tranche changes https://github.com/owner/repo/pull/123 2 --note "why"</code></li>
   </ol>
@@ -212,9 +213,9 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
  <h2>Good to know</h2>
  <dl>
   <div><dt>Is it finished?</dt><dd>No, it's an early prototype. It's been tested on real pull requests on macOS, but not on Windows yet.</dd></div>
-  <div><dt>Where does my code go?</dt><dd>Splitting a pull request sends its changes to Claude through your own Claude Code login. Check that you're allowed to share the code. Re-reviews after a push don't use Claude.</dd></div>
-  <div><dt>Does it find bugs?</dt><dd>No. It takes you to the right lines and suggests what to check. You still make the call.</dd></div>
-  <div><dt>Does it change my pull request?</dt><dd>No. Your branch stays as it is. Tranche only changes how you read it.</dd></div>
+  <div><dt>Where does my code go?</dt><dd>To Claude, through your own Claude Code login. That happens when Tranche splits a pull request, and again when pieces change after a push. Check that you're allowed to share the code.</dd></div>
+  <div><dt>Does it find bugs?</dt><dd>Sometimes. Its notes on what to check can point right at a bug, but they can also be wrong or miss one. Read the code too, and make the call yourself.</dd></div>
+  <div><dt>Does it change my pull request?</dt><dd>No. Your branch stays as it is. When you review a local branch, Tranche adds its own branches, named <code>tranche/...</code>, to your copy of the repository.</dd></div>
  </dl>
 </section>
 </main>
