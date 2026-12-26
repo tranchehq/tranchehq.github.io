@@ -198,7 +198,7 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
 
 <section class="start" id="start">
  <div class="grid">
-  <div><h2>Try it on your next big pull request</h2><p>Free and open source. Nothing is posted to GitHub unless you ask.</p><p>You need Node 22.18+, Git, the <a href="https://cli.github.com">GitHub CLI</a> and <a href="https://claude.com/claude-code">Claude Code</a>, plus Python 3 for pull requests with Python files.</p></div>
+  <div><h2>Try it on your next big pull request</h2><p>Free and open source. Nothing is posted to GitHub unless you ask.</p><p>You need Node 22.18+, Git, the <a href="https://cli.github.com">GitHub CLI</a> and <a href="https://claude.com/claude-code">Claude Code</a>, plus Python 3 for pull requests with Python files. GitHub Copilot or an open model can take Claude Code's place.</p></div>
   <ol class="steps">
    <li><span>Install</span><code>npm install -g github:tranchehq/tranche</code></li>
    <li><span>Split a pull request</span><code>tranche https://github.com/owner/repo/pull/123</code></li>
@@ -213,7 +213,7 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
  <h2>Good to know</h2>
  <dl>
   <div><dt>Is it finished?</dt><dd>No, it's an early prototype. It's been tested on real pull requests on macOS, but not on Windows yet.</dd></div>
-  <div><dt>Where does my code go?</dt><dd>To Claude, through your own Claude Code login. That happens when Tranche splits a pull request, and again when pieces change after a push. Check that you're allowed to share the code.</dd></div>
+  <div><dt>Where does my code go?</dt><dd>To the AI you choose, when Tranche splits a pull request and again when pieces change after a push. That's Claude by default, or GitHub Copilot, through your own login. You can also use an open model on your own computer. Check that you're allowed to share the code.</dd></div>
   <div><dt>Does it find bugs?</dt><dd>Sometimes. Its notes on what to check can point right at a bug, but they can also be wrong or miss one. Read the code too, and make the call yourself.</dd></div>
   <div><dt>Does it change my pull request?</dt><dd>No. Your branch stays as it is. When you review a local branch, Tranche adds its own branches, named <code>tranche/...</code>, to your copy of the repository.</dd></div>
  </dl>
