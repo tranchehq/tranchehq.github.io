@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tranche: code review for AI-sized pull requests</title>
+<meta name="description" content="Tranche splits a big pull request into pieces you can review in order, and remembers what you've read. After the next push, you read only what changed. Free and open source.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Tranche: code review for AI-sized pull requests">
+<meta property="og:description" content="Split a big pull request into pieces. After the next push, read only what changed.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--ink:#0b0b0b;--soft:#5c5c5c;--line:#e3e3e3;--pale:#f7f7f6;--hot:#e2470f;--gut:max(4.4vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:#fff;color:var(--ink);font:400 15px/1.65 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{font-weight:400;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(34px,3.65vw,62px);line-height:1.04}
+h2{font-size:clamp(28px,3.1vw,46px);line-height:1.1}
+h3{font-size:clamp(22px,2vw,29px);line-height:1.2}
+p{color:var(--soft);text-wrap:pretty}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:9}
+
+header{position:sticky;top:0;z-index:5;background:rgb(255 255 255/.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:32px;padding:0 var(--gut);height:60px}
+header a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header a:hover{text-decoration:underline}
+.logo{gap:10px;font-weight:500;font-size:17px;letter-spacing:-.03em;margin-right:auto}
+.logo svg{width:24px;height:24px}
+nav{display:flex;gap:32px;font-size:14px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border:1px solid var(--ink);background:var(--ink);color:#fff;font:inherit;font-size:14px;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.btn:hover,.btn.alt{background:#fff;color:var(--ink)}
+.btn.alt:hover{background:var(--ink);color:#fff}
+
+.hero{min-height:calc(100svh - 60px);display:flex;flex-direction:column;padding:0 var(--gut) clamp(28px,4vw,52px)}
+.stage{position:relative;flex:1;min-height:clamp(270px,46vh,560px);margin:0 calc(var(--gut)*-1)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{display:flex;align-items:center;gap:16px;margin-bottom:clamp(22px,3vw,40px);font-size:13px;color:var(--soft)}
+.cap span{flex:1}
+.cap button{font:inherit;background:none;border:0;color:inherit;min-height:44px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.lead{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 7vw;align-items:end}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+
+section{padding:clamp(72px,10vw,150px) var(--gut) 0}
+.why{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px 6vw}
+.why div{display:grid;gap:22px;font-size:clamp(17px,1.45vw,21px);line-height:1.55;max-width:44em}
+.why p:last-child{color:var(--ink)}
+
+.how{display:grid;gap:clamp(24px,3vw,44px);margin-top:clamp(32px,4vw,56px)}
+.card{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border:1px solid var(--line);background:var(--pale)}
+.card:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+.card:nth-child(even) .pic{order:2}
+.txt{padding:clamp(28px,4vw,60px);align-self:center;display:grid;gap:18px}
+.pic{position:relative;background:#0b0b0b;padding:clamp(18px,4vw,58px);display:grid;align-items:center;overflow:hidden}
+.pic canvas{opacity:.55}
+.win{position:relative;background:#fff;font-size:13px;line-height:1.45;box-shadow:0 24px 60px rgb(0 0 0/.5)}
+.win header,.win footer{all:unset;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;padding:12px 16px;color:var(--soft);border-bottom:1px solid var(--line)}
+.win header b{font-weight:500;color:var(--ink)}
+.win footer{border:0}
+.win li{display:grid;grid-template-columns:1.4em minmax(0,1fr) auto;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.win li>:first-child{color:#767676}
+.win li>:last-child{color:var(--soft);white-space:nowrap}
+.win li.hot{background:#fff3ee}.win li.hot>:last-child{color:#b8360a;font-weight:500}
+.win .tip{padding:16px;color:var(--ink);border-bottom:1px solid var(--line)}
+
+.facts{border-top:1px dashed #bbb;margin-top:clamp(32px,4vw,56px)}
+.facts li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr);gap:8px 6vw;align-items:baseline;padding:clamp(22px,2.6vw,36px) 0;border-bottom:1px dashed #bbb}
+.facts b{font-weight:300;font-size:clamp(38px,5vw,74px);line-height:1;letter-spacing:-.06em}
+.facts small{font-size:max(.32em,16px);letter-spacing:-.02em;font-weight:400;margin-left:.4em}
+
+.team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px 6vw;align-items:center}
+.team .txt{padding:0}
+.chat{border:1px solid var(--line)}
+.chat li{padding:18px 20px;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.chat li:last-child{border:0;background:var(--pale)}
+.chat b{font-weight:500}.chat code{font:inherit;overflow-wrap:anywhere}.chat span{color:var(--soft)}
+
+.start{background:#0b0b0b;color:#fff;margin-top:clamp(80px,11vw,160px);padding-block:clamp(56px,7vw,110px)}
+.start p{color:#b4b4b4}.start a{color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:36px 6vw}
+.grid>div:first-child{display:grid;gap:20px;align-content:start}
+.steps{border-top:1px solid #333}
+.steps li{padding:20px 0;border-bottom:1px solid #333;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.steps span{color:#b4b4b4;font-size:14px;grid-column:1/-1}
+.steps code{font:inherit;overflow-wrap:anywhere}
+.steps button{font:inherit;font-size:13px;color:#fff;background:none;border:1px solid #555;min-height:44px;min-width:84px;cursor:pointer}
+.steps button:hover{background:#fff;color:#000}
+
+.know dl{border-top:1px solid var(--line);margin-top:clamp(28px,4vw,48px)}
+.know dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:6px 6vw;padding:22px 0;border-bottom:1px solid var(--line)}
+.know dd{color:var(--soft);max-width:62ch}
+
+.end{margin-top:clamp(80px,10vw,150px);border-top:1px solid var(--line);padding:26px var(--gut);display:flex;flex-wrap:wrap;gap:8px 32px;font-size:14px;align-items:center}
+.end span{margin-right:auto;color:var(--soft)}
+.end a{min-height:44px;display:inline-flex;align-items:center}
+
+@media(max-width:860px){
+ .lead,.why,.card,.card:nth-child(even),.team,.grid,.know dl div,.facts li{grid-template-columns:minmax(0,1fr)}
+ .card:nth-child(even) .pic{order:0}
+ nav a:not(:last-child){display:none}
+ .stage{min-height:38svh}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cap button{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <a class="logo" href="#main"><svg viewBox="80 80 340 340" aria-hidden="true"><circle cx="250" cy="250" r="170"/><path d="M250.00 194.00L298.50 222.00L298.50 278.00L250.00 306.00L201.50 278.00L201.50 222.00ZM250.00 194.00L449.19 309.00L442.19 321.12L243.00 206.12ZM298.50 222.00L298.50 452.00L284.50 452.00L284.50 222.00ZM298.50 278.00L99.31 393.00L92.31 380.88L291.50 265.88ZM250.00 306.00L50.81 191.00L57.81 178.88L257.00 293.88ZM201.50 278.00L201.50 48.00L215.50 48.00L215.50 278.00ZM201.50 222.00L400.69 107.00L407.69 119.12L208.50 234.12Z" fill="#fff"/></svg>Tranche</a>
+ <nav aria-label="Main"><a href="#how">How it works</a><a href="#tests">Tests</a><a href="#teams">Teams</a><a href="https://github.com/tranchehq/tranche">GitHub</a></nav>
+</header>
+
+<main id="main">
+<div class="hero">
+ <div class="stage"><canvas id="block" role="img" aria-label="A solid block of code separates into five slices. One slice lifts out and turns orange because it changed."></canvas></div>
+ <div class="cap"><span id="cap">One pull request, 719 lines</span><button id="pause" type="button">Pause</button></div>
+ <div class="lead">
+  <h1>Code review for <span style="white-space:nowrap">AI-sized</span> pull requests.</h1>
+  <div>
+   <p>Tranche splits a big pull request into pieces you can review in order, and remembers what you've read. After the next push, you read only what changed.</p>
+   <div class="acts"><a class="btn" href="#start">Get started</a><a class="btn alt" href="https://github.com/tranchehq/tranche/tree/main/examples">See real reports</a></div>
+  </div>
+ </div>
+</div>
+
+<section class="why">
+ <h2>Writing code got fast. Reading it didn't.</h2>
+ <div>
+  <p>An AI agent can open a 1,000-line pull request in minutes. A person still has to read it.</p>
+  <p>So they skim. Then the author pushes a fix, and nobody is sure which parts they've already read.</p>
+  <p>Tranche keeps track, so you can give every line one proper read.</p>
+ </div>
+</section>
+
+<section id="how">
+ <h2>How it works</h2>
+ <div class="how">
+  <article class="card">
+   <div class="pic"><canvas class="tex"></canvas><div class="win"><header><b>cli/cli #15310</b><span>719 lines, 14 files</span></header>
+    <ol>
+     <li><span>1</span><span>Add a write check for credential storage</span><span>143 lines</span></li>
+     <li><span>2</span><span>Add the refresh log writer and its path setting</span><span>145 lines</span></li>
+     <li><span>3</span><span>Record refresh attempts in the log and add timings</span><span>82 lines</span></li>
+     <li><span>4</span><span>Skip token refresh when the credential cannot be stored</span><span>125 lines</span></li>
+     <li><span>5</span><span>Add end-to-end tests for the refresh log</span><span>224 lines</span></li>
+    </ol><footer>From a real report on a GitHub CLI pull request</footer></div></div>
+   <div class="txt"><h3>Split it into pieces that make sense</h3><p>Claude groups related edits and puts them in reading order. Then ordinary code checks the result: every edit is used exactly once, and the pieces add up to the original, byte for byte.</p></div>
+  </article>
+  <article class="card">
+   <div class="pic"><canvas class="tex"></canvas><div class="win"><header><b>Piece 4 of 5</b><span>Careful review</span></header>
+    <div class="tip">Check that a failed check never reaches the token exchange and that a false failure cannot leave users stuck with an expired token.</div>
+    <footer><span>125 lines to review, 70 in tests</span><span>7 files</span></footer></div></div>
+   <div class="txt"><h3>Know what to look for</h3><p>Each piece says how careful to be and what could go wrong. Read it, then approve it or send it back with a note.</p></div>
+  </article>
+  <article class="card">
+   <div class="pic"><canvas class="tex"></canvas><div class="win"><header><b>cloudflare/workers-sdk #17742</b><span>After another push</span></header>
+    <ol>
+     <li><span>1</span><span>Move static output directory check into the static module</span><span>Still approved</span></li>
+     <li><span>2</span><span>Patch build-info so its Angular skip flag can be set per project</span><span>Still approved</span></li>
+     <li><span>3</span><span>Allow frameworks to support cf only for static sites</span><span>Still approved</span></li>
+     <li><span>4</span><span>Prepare static site plumbing and Angular config types</span><span>Check again</span></li>
+     <li class=hot><span>5</span><span>Detect client-rendered Angular apps as static sites for cf</span><span>Changed, 9 lines</span></li><li><span>6</span><span>Enable cf setup for client-rendered Angular CLI apps</span><span>Check again</span></li>
+    </ol><footer>From a real report. The first approvals were simulated.</footer></div></div>
+   <div class="txt"><h3>Read only what's new</h3><p>When the author pushes again, approvals stay on pieces that didn't change. For the rest, you see just the lines that differ from the version you last read.</p></div>
+  </article>
+ </div>
+</section>
+
+<section id="tests">
+ <h2>We tried to break it</h2>
+ <ul class="facts">
+  <li><b>4<small>lines to re-read</small></b><p>An AI agent reviewed a change of about 1,100 lines to Prefect and sent parts back. After the fixes were pushed, Tranche asked it to read 4 lines.</p></li>
+  <li><b>0<small>pieces broke the tests</small></b><p>We split real changes to Django, Vue and Prefect into 15 pieces, and ran the projects' own tests after each one. For Prefect, we ran the related tests.</p></li>
+  <li><b>10<small>languages checked</small></b><p>Tranche can split code in any language. It also checks that pieces work in order for Python, JavaScript, TypeScript, Go, Rust, Java, C#, C/C++, PHP and Ruby.</p></li>
+ </ul>
+</section>
+
+<section id="teams" class="team">
+ <div class="txt"><h2>Review together, right on GitHub</h2><p>Share the plan as a comment on the pull request. Teammates reply to approve a piece or ask for changes, and the plan updates after every push. There's no server, API key or new account.</p><p><a href="https://github.com/tranchehq/tranche/blob/main/docs/github.md">Set it up for your team</a></p></div>
+ <ul class="chat">
+  <li><b>To approve pieces 1 and 3</b><code>/tranche approve 1 3</code></li>
+  <li><b>To ask for changes in piece 2</b><code>/tranche changes 2: max_length is skipped</code></li>
+  <li><b>After the next push</b><span>Pieces 1 and 3 stay approved if nothing they rely on changed. Piece 2 shows only its new lines, with your note above them.</span></li>
+ </ul>
+</section>
+
+<section class="start" id="start">
+ <div class="grid">
+  <div><h2>Try it on your next big pull request</h2><p>Free and open source. Nothing is posted to GitHub unless you ask.</p><p>You need Node 22.18+, Git, the <a href="https://cli.github.com">GitHub CLI</a> and <a href="https://claude.com/claude-code">Claude Code</a>, plus Python 3 for pull requests with Python files.</p></div>
+  <ol class="steps">
+   <li><span>Install</span><code>npm install -g github:tranchehq/tranche</code><button type="button">Copy</button></li>
+   <li><span>Split a pull request</span><code>tranche https://github.com/owner/repo/pull/123</code><button type="button">Copy</button></li>
+   <li><span>Approve the pieces you've read</span><code>tranche approve https://github.com/owner/repo/pull/123 1 3</code><button type="button">Copy</button></li>
+   <li><span>Send one back</span><code>tranche changes https://github.com/owner/repo/pull/123 2 --note "why"</code><button type="button">Copy</button></li>
+  </ol>
+ </div>
+</section>
+
+<section class="know">
+ <h2>Good to know</h2>
+ <dl>
+  <div><dt>Is it finished?</dt><dd>No, it's an early prototype. It's been tested on real pull requests on macOS, but not on Windows yet.</dd></div>
+  <div><dt>Where does my code go?</dt><dd>Splitting a pull request sends its changes to Claude through your own Claude Code login. Check that you're allowed to share the code. Re-reviews after a push don't use Claude.</dd></div>
+  <div><dt>Does it find bugs?</dt><dd>No. It takes you to the right lines and suggests what to check. You still make the call.</dd></div>
+  <div><dt>Does it change my pull request?</dt><dd>No. Your branch stays as it is. Tranche only changes how you read it.</dd></div>
+ </dl>
+</section>
+</main>
+
+<footer class="end"><span>Tranche. MIT license.</span><a href="https://github.com/tranchehq/tranche">GitHub</a><a href="https://github.com/tranchehq/tranche/blob/main/docs/how-it-works.md">Docs</a><a href="https://www.linkedin.com/company/tranche-dev">LinkedIn</a></footer>
+
+<script>
+{
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches, FONT = '"Geist Mono",ui-monospace,Menlo,monospace';
+const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+
+// The hero: a block of code, ray traced into characters. Slice widths are the five real pieces of cli/cli #15310.
+const cv = document.getElementById('block'), g = cv.getContext('2d'), cap = document.getElementById('cap'), btn = document.getElementById('pause');
+const SIZES = [143, 145, 82, 125, 224], W = 4.3, H = 1.05, D = .85, HOT = 3, LOOP = 15;
+const says = [[0, 'One pull request, 719 lines'], [2.6, 'Five pieces, in the order to read them'], [7.2, 'After the next push, read only what changed'], [13, 'One pull request, 719 lines']];
+let w, h, cols, rows, cw, ch, t = 0, last = 0, run = !still, seen = true;
+const size = () => {
+  const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
+  const f = Math.max(6.5, Math.min(12, w / 145)); g.font = `500 ${f}px ${FONT}`; g.textBaseline = 'top'; cw = g.measureText('M').width; ch = f * 1.12; cols = Math.ceil(w / cw); rows = Math.ceil(h / ch); draw();
+};
+const draw = () => {
+  const open = ease((t - 2.2) / 1.6) * (1 - ease((t - 12.6) / 1.6)), lift = ease((t - 7) / 1.2) * (1 - ease((t - 11.6) / 1.2));
+  const yaw = -.52 + .16 * Math.sin(t / LOOP * 2 * Math.PI), pit = .46, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+  const gap = .3 * open, tot = SIZES.reduce((a, b) => a + b), boxes = []; let x = -W / 2 - gap * 2;
+  SIZES.forEach((s, i) => { const b = s / tot * W; boxes.push([x, x + b, i === HOT ? lift * .62 : 0]); x += b + gap; });
+  const scale = Math.max(6 / w, 4.15 / h), ink = [], mid = [], pale = [], hot = [];
+  const dir = [-sy * cp, -sp, cy * cp].map((v, i) => i === 1 ? -sp : v);
+  for (let r = 0; r < rows; r++) {
+    let a = '', b = '', c = '', e = '';
+    for (let k = 0; k < cols; k++) {
+      const u = ((k + .5) * cw - w / 2) * scale, v = (h / 2 - (r + .5) * ch) * scale + .12;
+      // Camera basis: right, up and forward vectors in the block's space.
+      const ox = cy * u - sy * sp * v - dir[0] * 9, oy = cp * v - dir[1] * 9, oz = sy * u + cy * sp * v - dir[2] * 9;
+      let best = 1e9, hit = null;
+      for (let i = 0; i < 5; i++) {
+        const [x0, x1, up] = boxes[i]; let n = -1e9, f = 1e9, face = 0;
+        for (let q = 0; q < 3; q++) {
+          const o = q === 0 ? ox : q === 1 ? oy : oz, d = dir[q], lo = q === 0 ? x0 : q === 1 ? up - H : -D, hi = q === 0 ? x1 : q === 1 ? up + H : D;
+          let p = (lo - o) / d, s = (hi - o) / d; if (p > s) [p, s] = [s, p]; if (p > n) { n = p; face = q; } if (s < f) f = s;
+        }
+        if (n < f && n > 0 && n < best) { best = n; hit = [i, face, ox + dir[0] * n, oy + dir[1] * n - up, oz + dir[2] * n, x0]; }
+      }
+      let A = ' ', B = ' ', C = ' ', E = ' ';
+      if (hit) {
+        const [i, face, px, py, pz, x0] = hit, on = i === HOT && lift > .5; let s, tone;
+        if (face === 2) { // The front reads like lines of code.
+          const line = Math.floor((H - py) / .1), at = (px - x0) / .055, ind = 1 + Math.floor(hash(line, i) * 4) * 1.6, len = 5 + hash(line, i + 9) * 24, wide = SIZES[i] / tot * W / .055;
+          const word = hash(Math.floor(at / 3.2), line + i * 31) > .2, code = at > ind && at < Math.min(ind + len, wide - 1.5) && hash(line, i + 40) > .1 && word;
+          s = code ? '=+*#%@'[Math.floor(hash(Math.floor(at), line) * 6)] : '·'; tone = code ? 0 : 2;
+        } else if (face === 1) { s = ':'; tone = 1; } else { s = hash(Math.floor(py * 14), Math.floor(pz * 14)) > .5 ? '#' : '%'; tone = 0; }
+        if (on) { if (tone === 2) C = s; else E = s; } else if (tone === 0) A = s; else if (tone === 1) B = s; else C = s;
+      } else if (hash(k, r) > .988) C = '.';
+      a += A; b += B; c += C; e += E;
+    }
+    ink.push(a); mid.push(b); pale.push(c); hot.push(e);
+  }
+  g.clearRect(0, 0, w, h);
+  for (const [col, rs] of [['#c4c4c4', pale], ['#8d8d8d', mid], ['#0b0b0b', ink], ['#e2470f', hot]]) { g.fillStyle = col; rs.forEach((s, i) => { if (s.trim()) g.fillText(s, 0, i * ch); }); }
+  const now = says.findLast((s) => t >= s[0])[1]; if (cap.textContent !== now) cap.textContent = now;
+};
+const tick = (n) => { if (run && seen && n - last > 40) { t = (t + Math.min(.1, (n - last) / 1000)) % LOOP; last = n; draw(); } requestAnimationFrame(tick); };
+if (still) t = 9.5;
+btn.onclick = () => { run = !run; btn.textContent = run ? 'Pause' : 'Play'; };
+const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); eye.observe(cv);
+
+// Quiet character texture behind the product windows.
+const paint = (c, i) => {
+  const r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), x = c.getContext('2d'); c.width = r.width * d; c.height = r.height * d; x.scale(d, d); x.font = `400 11px ${FONT}`; x.textBaseline = 'top';
+  const cw = x.measureText('M').width, R = ' ..::-=+*#%@';
+  for (let q = 0; q * 12.5 < r.height; q++) { let s = ''; for (let k = 0; k * cw < r.width; k++) { const u = k * cw / 130, v = q * 12.5 / 130, z = Math.sin(u + i * 2 + Math.sin(v * 1.3)) + Math.sin(v * 1.7 - u * .6 + i) + Math.sin((u + v) * .9); s += R[Math.max(0, Math.min(11, Math.floor((z + 2.4) * 2.3 + hash(k, q) * .9)))]; } x.fillStyle = '#6e6e6e'; x.fillText(s, 0, q * 12.5); }
+};
+const all = () => { size(); document.querySelectorAll('.tex').forEach(paint); };
+document.fonts.load(`500 12px ${FONT}`).finally(all);
+const fit = new ResizeObserver(all); fit.observe(cv.parentElement);
+if (!still) requestAnimationFrame(tick);
+
+for (const b of document.querySelectorAll('.steps button')) b.onclick = async () => {
+  try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = 'Copied'; } catch { b.textContent = 'Select it'; }
+  setTimeout(() => (b.textContent = 'Copy'), 1600);
+};
+}
+</script>
+</body>
+</html>
