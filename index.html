@@ -101,6 +101,11 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
 .end span{margin-right:auto;color:var(--soft)}
 .end a{min-height:44px;display:inline-flex;align-items:center}
 
+/* Scroll motion. Only hidden once the script has marked it, so the page is complete without it. */
+.in{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.7,.2,1) var(--d,0s),transform .9s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.in.on{opacity:1;transform:none}
+.in.row{transform:translateY(12px)}.in.row.on{transform:none}
+
 @media(max-width:860px){
  .lead,.why,.card,.card:nth-child(even),.team,.grid,.know dl div,.facts li{grid-template-columns:minmax(0,1fr)}
  .card:nth-child(even) .pic{order:0}
@@ -226,7 +231,7 @@ const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x
 const cv = document.getElementById('block'), g = cv.getContext('2d'), cap = document.getElementById('cap');
 const SIZES = [143, 145, 82, 125, 224], W = 4.3, H = 1.05, D = .85, HOT = 3, LOOP = 15;
 const says = [[0, 'One pull request, 719 lines'], [2.6, 'Five pieces, in the order to read them'], [7.2, 'After the next push, read only what changed'], [13, 'One pull request, 719 lines']];
-let w, h, cols, rows, cw, ch, t = 0, last = 0, run = !still, seen = true, played = 0;
+let w, h, cols, rows, cw, ch, t = 0, last = 0, run = !still, seen = true, played = 0, pull = 0;
 const size = () => {
   const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; cv.width = w * d; cv.height = h * d; g.setTransform(d, 0, 0, d, 0, 0);
   const f = Math.max(6.5, Math.min(12, w / 145)); g.font = `500 ${f}px ${FONT}`; g.textBaseline = 'top'; cw = g.measureText('M').width; ch = f * 1.12; cols = Math.ceil(w / cw); rows = Math.ceil(h / ch); draw();
@@ -234,7 +239,7 @@ const size = () => {
 const draw = () => {
   const open = ease((t - 2.2) / 1.6) * (1 - ease((t - 12.6) / 1.6)), lift = ease((t - 7) / 1.2) * (1 - ease((t - 11.6) / 1.2));
   const yaw = -.52 + .16 * Math.sin(t / LOOP * 2 * Math.PI), pit = .46, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
-  const gap = .3 * open, tot = SIZES.reduce((a, b) => a + b), boxes = []; let x = -W / 2 - gap * 2;
+  const gap = .3 * open + .55 * pull, tot = SIZES.reduce((a, b) => a + b), boxes = []; let x = -W / 2 - gap * 2;
   SIZES.forEach((s, i) => { const b = s / tot * W; boxes.push([x, x + b, i === HOT ? lift * .62 : 0]); x += b + gap; });
   const scale = Math.max(6 / w, 4.15 / h), ink = [], mid = [], pale = [], hot = [];
   const dir = [-sy * cp, -sp, cy * cp].map((v, i) => i === 1 ? -sp : v);
@@ -281,10 +286,31 @@ const paint = (c, i) => {
   const cw = x.measureText('M').width, R = ' ..::-=+*#%@';
   for (let q = 0; q * 12.5 < r.height; q++) { let s = ''; for (let k = 0; k * cw < r.width; k++) { const u = k * cw / 130, v = q * 12.5 / 130, z = Math.sin(u + i * 2 + Math.sin(v * 1.3)) + Math.sin(v * 1.7 - u * .6 + i) + Math.sin((u + v) * .9); s += R[Math.max(0, Math.min(11, Math.floor((z + 2.4) * 2.3 + hash(k, q) * .9)))]; } x.fillStyle = '#6e6e6e'; x.fillText(s, 0, q * 12.5); }
 };
+// Each part eases in once, the first time it comes into view.
+const parts = [];
+const mark = (sel, row) => document.querySelectorAll(sel).forEach((e) => { const i = [...e.parentElement.children].indexOf(e); e.classList.add('in'); if (row) e.classList.add('row'); e.style.setProperty('--d', (row ? .15 + i * .07 : 0) + 's'); parts.push(e); });
+const show = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('on'); show.unobserve(e.target); } }, { rootMargin: '0px 0px -10% 0px' });
+if (!still) {
+  mark('main section h2'); mark('.card'); mark('.facts li'); mark('.team .txt p'); mark('.chat'); mark('.know dl div'); mark('.grid>div p');
+  mark('.win li', 1); mark('.steps li', 1);
+  parts.forEach((e) => show.observe(e));
+}
+
+// Tied to the scroll position: the block drifts apart and fades as you leave the top, and the opening lines darken as you reach them.
+const stage = cv.parentElement, lead = document.querySelector('.lead'), lines = [...document.querySelectorAll('.why p')];
+let queued = false;
+const scrolled = () => {
+  queued = false; const y = Math.min(1, Math.max(0, scrollY / innerHeight)), was = pull; pull = ease(y * 1.5);
+  stage.style.opacity = (1 - ease((y - .35) / .55)).toFixed(3); lead.style.opacity = (1 - ease((y - .55) / .4)).toFixed(3);
+  for (const p of lines) p.style.opacity = (.2 + .8 * ease((innerHeight * .94 - p.getBoundingClientRect().top) / (innerHeight * .3))).toFixed(3);
+  if (!run && seen && pull !== was) draw();
+};
+if (!still) { const ask = () => { if (!queued) { queued = true; requestAnimationFrame(scrolled); } }; addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); }
+
 const all = () => { size(); document.querySelectorAll('.tex').forEach(paint); };
 document.fonts.load(`500 12px ${FONT}`).finally(all);
 const fit = new ResizeObserver(all); fit.observe(cv.parentElement);
-if (!still) requestAnimationFrame(tick);
+if (!still) { scrolled(); requestAnimationFrame(tick); }
 
 }
 </script>
