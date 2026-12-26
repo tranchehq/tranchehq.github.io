@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BSyCOTwH+Ojg0z1H+TL0xaWUaPs++paG82JtwiH0kT4='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>Tranche: code review for AI-sized pull requests</title>
 <meta name="description" content="Tranche splits a big pull request into pieces you can review in order, and remembers what you've read. After the next push, you read only what changed. Free and open source.">
 <meta name="theme-color" content="#ffffff">
@@ -130,7 +132,7 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
   <h1>Code review for <span style="white-space:nowrap">AI-sized</span> pull requests.</h1>
   <div>
    <p>Tranche splits a big pull request into pieces you can review in order, and remembers what you've read. After the next push, you read only what changed.</p>
-   <div class="acts"><span class="btn">Get started</span><span class="btn alt">See real reports</span></div>
+   <div class="acts"><a class="btn" href="#start">Get started</a><a class="btn alt" href="https://github.com/tranchehq/tranche/tree/main/examples" rel="noopener noreferrer">See real reports</a></div>
   </div>
  </div>
 </div>
