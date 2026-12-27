@@ -167,6 +167,12 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
    <div class="txt"><h3>Know what to look for</h3><p>Each piece says how careful to be and what could go wrong. Read it, then approve it or send it back.</p></div>
   </article>
   <article class="card">
+   <div class="pic"><canvas class="tex"></canvas><div class="win"><header><b>Piece 3 of 4, with --deep</b><span>Possible bugs</span></header>
+    <div class="tip">refund() in payments.py: If the bank times out, the order is already marked as refunded. Trying again skips it, so the customer never gets the money.</div>
+    <footer>A made-up example, to show the format</footer></div></div>
+   <div class="txt"><h3>Look harder when it matters</h3><p>Add <code>--deep</code>, and the AI reads every piece again just to look for bugs. It finds more that way, but still misses most, so read the code too. It uses 3 to 5 times as much of your AI plan, so it's off unless you ask.</p></div>
+  </article>
+  <article class="card">
    <div class="pic"><canvas class="tex"></canvas><div class="win"><header><b>Piece 1, sent back</b><span>Fixed by Claude</span></header>
     <div class="tip">"10% off 50 should be 45. This subtracts 10."</div>
     <ol>
@@ -214,6 +220,7 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
   <ol class="steps">
    <li><span>Install</span><code>npm install -g tranche-cli</code></li>
    <li><span>Split a pull request</span><code>tranche https://github.com/owner/repo/pull/123</code></li>
+   <li><span>Or look harder for bugs too</span><code>tranche https://github.com/owner/repo/pull/123 --deep</code></li>
    <li><span>Or split a local branch</span><code>tranche main..my-branch</code></li>
    <li><span>Approve the pieces you've read</span><code>tranche approve https://github.com/owner/repo/pull/123 1 3</code></li>
    <li><span>Send one back</span><code>tranche changes https://github.com/owner/repo/pull/123 2 --note "why"</code></li>
@@ -226,8 +233,8 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
  <h2>Good to know</h2>
  <dl>
   <div><dt>Is it finished?</dt><dd>No, it's an early prototype. It runs on macOS, Linux and Windows. Most real pull requests so far were reviewed on macOS, and Windows support is new.</dd></div>
-  <div><dt>Where does my code go?</dt><dd>To the AI you choose, when Tranche splits a pull request and again when pieces change after a push. That's Claude by default, or GitHub Copilot, through your own login. You can also use an open model on your own computer. If you ask for an automatic fix, Claude can read the whole repository, not just the pull request. Check that you're allowed to share the code.</dd></div>
-  <div><dt>Does it find bugs?</dt><dd>Sometimes. Its notes on what to check can point right at a bug, but they can also be wrong or miss one. Read the code too, and make the call yourself.</dd></div>
+  <div><dt>Where does my code go?</dt><dd>To the AI you choose, when Tranche splits a pull request and again when pieces change after a push. That's Claude by default, or GitHub Copilot, through your own login. You can also use an open model on your own computer. With <code>--deep</code>, it also gets the rest of the files the pull request edits. If you ask for an automatic fix, Claude can read the whole repository, not just the pull request. Check that you're allowed to share the code.</dd></div>
+  <div><dt>Does it find bugs?</dt><dd>Sometimes. Its notes on what to check can point right at a bug, but they can also be wrong or miss one. <code>--deep</code> finds more, and still misses most. Read the code too, and make the call yourself.</dd></div>
   <div><dt>Does it change my pull request?</dt><dd>Not by itself. An automatic fix goes on its own branch, and nothing is pushed. It isn't tested either, so run your tests before you add it. When you review a local branch, Tranche adds its own branches, named <code>tranche/...</code>, to your copy of the repository.</dd></div>
  </dl>
 </section>
