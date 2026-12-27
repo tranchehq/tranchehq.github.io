@@ -225,7 +225,7 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
 <section class="know">
  <h2>Good to know</h2>
  <dl>
-  <div><dt>Is it finished?</dt><dd>No, it's an early prototype. It's been tested on real pull requests on macOS, but not on Windows yet.</dd></div>
+  <div><dt>Is it finished?</dt><dd>No, it's an early prototype. It runs on macOS, Linux and Windows. Most real pull requests so far were reviewed on macOS, and Windows support is new.</dd></div>
   <div><dt>Where does my code go?</dt><dd>To the AI you choose, when Tranche splits a pull request and again when pieces change after a push. That's Claude by default, or GitHub Copilot, through your own login. You can also use an open model on your own computer. If you ask for an automatic fix, Claude can read the whole repository, not just the pull request. Check that you're allowed to share the code.</dd></div>
   <div><dt>Does it find bugs?</dt><dd>Sometimes. Its notes on what to check can point right at a bug, but they can also be wrong or miss one. Read the code too, and make the call yourself.</dd></div>
   <div><dt>Does it change my pull request?</dt><dd>Not by itself. An automatic fix goes on its own branch, and nothing is pushed. It isn't tested either, so run your tests before you add it. When you review a local branch, Tranche adds its own branches, named <code>tranche/...</code>, to your copy of the repository.</dd></div>
