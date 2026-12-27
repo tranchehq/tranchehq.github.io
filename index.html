@@ -79,6 +79,12 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
 .facts b{font-weight:300;font-size:clamp(38px,5vw,74px);line-height:1;letter-spacing:-.06em}
 .facts small{font-size:max(.32em,16px);letter-spacing:-.02em;font-weight:400;margin-left:.4em}
 
+.vs>p{max-width:44em;margin-top:22px;font-size:clamp(16px,1.25vw,18px)}
+.vs table{width:100%;border-collapse:collapse;margin-top:clamp(28px,4vw,48px);border-top:1px solid var(--line)}
+.vs th,.vs td{text-align:left;vertical-align:top;font-weight:400;padding:22px 5vw 22px 0;border-bottom:1px solid var(--line)}
+.vs td{color:var(--soft);width:38%}.vs td:last-child,.vs thead th:last-child{color:var(--ink);padding-right:0}
+.vs thead th{font-weight:500;padding-block:14px}
+
 .team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px 6vw;align-items:center}
 .team .txt{padding:0}
 .chat{border:1px solid var(--line)}
@@ -113,6 +119,11 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
  .card:nth-child(even) .pic{order:0}
  nav a:not(:last-child){display:none}
  .stage{min-height:38svh}
+ .vs thead{position:absolute;left:-999px}
+ .vs tr,.vs th,.vs td{display:block;width:auto;border:0;padding:0}
+ .vs tbody tr{display:grid;gap:12px;padding:22px 0;border-bottom:1px solid var(--line)}
+ .vs tbody th{font-weight:500}
+ .vs td::before{content:attr(data-in);display:block;font-size:13px;color:var(--soft)}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -194,6 +205,21 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
    <div class="txt"><h3>Read only what's new</h3><p>When the author pushes again, approvals stay on pieces that didn't change. For the rest, you see just the lines that differ from the version you last read.</p></div>
   </article>
  </div>
+</section>
+
+<section class="vs" id="github">
+ <h2>Why not just use GitHub?</h2>
+ <p>For a small pull request, GitHub is all you need. Tranche is for the big ones you'll read more than once, and you can use both together.</p>
+ <table>
+  <thead><tr><th scope="col"><span class="skip">What you need</span></th><th scope="col">GitHub</th><th scope="col">Tranche</th></tr></thead>
+  <tbody>
+   <tr><th scope="row">Splitting a big change</th><td data-in="GitHub">Stacked pull requests, if the author builds the change that way.</td><td data-in="Tranche">Splits the pull request you were given. The author doesn't have to do anything.</td></tr>
+   <tr><th scope="row">Tracking what you've read</th><td data-in="GitHub">A “Viewed” box for each file. It clears when anything in that file changes.</td><td data-in="Tranche">An approval for each piece. If a piece changes, you see only the lines that are new to you.</td></tr>
+   <tr><th scope="row">After another push</th><td data-in="GitHub">You can look at just the newer commits.</td><td data-in="Tranche">The new lines are sorted by piece, next to what you asked for.</td></tr>
+   <tr><th scope="row">When code it uses changes</th><td data-in="GitHub">A file you've viewed stays viewed if the change is in another file.</td><td data-in="Tranche">The piece says “Check again” when a file it imports has changed.</td></tr>
+  </tbody>
+ </table>
+ <p>You won't always read fewer lines. In one test, a plain Git comparison came to the same 346 new lines. What Tranche adds is telling you which of your approvals still hold.</p>
 </section>
 
 <section id="tests">
