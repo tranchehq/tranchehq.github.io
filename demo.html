@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XMazbK2cVcrIXZvk3XO0n9s7HqYg3OrLaL/txBWX8ms='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m70X0d/3ztsYzyLFPRNe+r9XR/DAW+7YZf/EMj4G4Ko='; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Try Tranche on a real pull request</title>
 <meta name="description" content="Approve pieces of a real pull request, let the author push again, and see which approvals still hold. Nothing to install.">
@@ -105,7 +105,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 /** Text with `code` in it. Everything is set as plain text, never as HTML. */
 const rich = (tag, cls, text) => { const e = el(tag, cls); text.split('`').forEach((s, i) => e.append(i % 2 ? el('code', '', s) : s)); return e; };
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
-/** Whether this visitor had read a piece before the push. Taking an approval back undoes that. */
+/** Whether this visitor had read a piece before the push. Taking a decision back undoes that. */
 const seen = (i) => step === 2 && (first.has(i) || sent.has(i)) && !back.has(i);
 /** What Tranche says about a piece, given what this visitor decided. */
 const state = (i) => ok.has(i) ? 'approved' : no.has(i) ? 'waiting' : !seen(i) ? 'new' : sent.has(i) && P[i].after !== 'changed' ? 'waiting' : P[i].after;
@@ -131,20 +131,21 @@ const draw = () => {
   });
   const p = P[now], s = state(now), box = $('piece'); box.replaceChildren();
   box.append(el('p', 'meta', 'Piece ' + (now + 1) + ' of ' + P.length + ' · ' + (p.level === 'careful' ? 'Careful review' : 'Normal review') + ' · ' + plural(p.files, 'file')), el('h2', '', p.title), rich('p', '', p.does));
-  if (step === 2 && back.has(now) && s === 'new') box.append(el('p', 'note', 'You took back your approval, so this piece counts as not reviewed.'));
-  if (s === 'waiting') box.append(el('p', 'note', step === 1 ? 'You asked for changes. In the real tool you can add a note, or have the AI make the fix.' : 'You asked for changes, and this piece is still the same' + (p.after === 'recheck' && sent.has(now) ? '. ' + 'Code it relies on did change, in piece ' + fixed + '.' : '.')));
+  if (step === 2 && back.has(now) && s === 'new') box.append(el('p', 'note', 'You took back what you decided, so this piece counts as not reviewed.'));
+  if (s === 'waiting') box.append(el('p', 'note', step === 1 ? 'You asked for changes. In the real tool you can add a note, or have the AI make the fix.' : no.has(now) ? 'You asked for changes in the new version. The piece waits here until the author pushes again.' : 'You asked for changes, and this piece is still the same' + (p.after === 'recheck' && sent.has(now) ? '. ' + 'Code it relies on did change, in piece ' + fixed + '.' : '.')));
   else if (seen(now)) {
     if (p.after === 'approved' && s === 'approved' && first.has(now)) box.append(el('p', 'note good', 'Still approved. Nothing in it, or in what it directly uses, changed.'));
     if (p.after === 'recheck' && first.has(now)) box.append(rich('p', 'note', (s === 'approved' ? 'You checked it again. It was flagged because ' : 'Check again: ') + p.why));
-    if (p.after === 'changed') box.append(el('p', 'note', 'Changed since you ' + (sent.has(now) ? 'asked for changes' : 'approved it') + '. ' + plural(p.fresh, 'line') + ' to read, out of ' + size(now) + '.'));
+    if (p.after === 'changed' && s === 'approved') box.append(el('p', 'note good', 'You approved the new version. These are the lines that changed.'));
+    if (p.after === 'changed' && s === 'changed') box.append(el('p', 'note', 'Changed since you ' + (sent.has(now) ? 'asked for changes' : 'approved it') + '. ' + plural(p.fresh, 'line') + ' to read, out of ' + size(now) + '.'));
   }
   const tip = rich('p', 'tip', step === 2 ? p.check2 : p.check); tip.prepend(el('b', '', 'What to check: ')); box.append(tip); if (p.wrong) box.append(rich('p', 'note', p.wrong));
-  const act = el('div', 'acts'), yes = el('button', 'btn' + (ok.has(now) ? ' alt' : ''), ok.has(now) ? 'Take back approval' : seen(now) ? 'Approve again' : 'Approve this piece'); yes.type = 'button'; yes.id = 'yes';
+  const act = el('div', 'acts'), yes = el('button', 'btn' + (ok.has(now) ? ' alt' : ''), ok.has(now) ? 'Take back approval' : seen(now) && first.has(now) ? 'Approve again' : 'Approve this piece'); yes.type = 'button'; yes.id = 'yes';
   const pass = () => { const next = P.findIndex((_, i) => i > now && !ok.has(i) && !no.has(i)), any = P.findIndex((_, i) => !ok.has(i) && !no.has(i)); if (next >= 0 || any >= 0) now = next >= 0 ? next : any; };
   const top = () => { if ($('piece').getBoundingClientRect().top < $('bar').getBoundingClientRect().bottom) $('piece').scrollIntoView({ block: 'start' }); };
   yes.onclick = () => { if (ok.has(now)) { ok.delete(now); if (step === 2) back.add(now); } else { ok.add(now); no.delete(now); pass(); } draw(); $('yes').focus({ preventScroll: true }); if (ok.size) top(); };
-  const not = el('button', 'btn alt', no.has(now) ? 'Take back request' : 'Ask for changes'); not.type = 'button'; not.id = 'not';
-  not.onclick = () => { if (no.has(now)) no.delete(now); else { no.add(now); ok.delete(now); } draw(); $('not').focus({ preventScroll: true }); };
+  const not = el('button', 'btn alt', s === 'waiting' ? 'Take back request' : 'Ask for changes'); not.type = 'button'; not.id = 'not';
+  not.onclick = () => { if (s === 'waiting') { no.delete(now); if (step === 2) back.add(now); } else { no.add(now); ok.delete(now); } draw(); $('not').focus({ preventScroll: true }); };
   act.append(yes, not); box.append(act);
   const only = seen(now) && p.after === 'changed', later = step === 2 && p.code2, more = later ? p.more2 : p.more; box.append(code(only ? p.new : later ? p.code2 : p.code));
   if (!only && more) box.append(el('p', 'meta', 'This demo leaves out the last ' + plural(more, 'line') + '. Tranche shows all of it.'));
