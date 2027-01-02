@@ -70,7 +70,7 @@ main{padding:clamp(32px,4vw,64px) var(--gut) clamp(64px,8vw,120px)}
 .code .h{color:#767676}.code .a{background:#eaf6ec}.code .d{background:#fdeeee}
 #why{margin-top:20px;max-width:90ch}
 .foot{margin-top:clamp(40px,5vw,72px);border-top:1px solid var(--line);padding-top:22px;font-size:14px;display:grid;gap:10px;max-width:90ch}
-@media(max-width:860px){.top,.grid{grid-template-columns:minmax(0,1fr)}nav a:not(:last-child){display:none}#bar .btn{padding:0 16px;min-height:44px}#bar p{font-size:14px;line-height:1.5}}
+@media(max-width:860px){.top,.grid{grid-template-columns:minmax(0,1fr)}nav{gap:24px}nav a:not(:last-child):not(.keep){display:none}#bar .btn{padding:0 16px;min-height:44px}#bar p{font-size:14px;line-height:1.5}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -78,7 +78,7 @@ main{padding:clamp(32px,4vw,64px) var(--gut) clamp(64px,8vw,120px)}
 <a class="skip" href="#main">Skip to content</a>
 <header>
  <a class="logo" href="./"><svg viewBox="80 80 340 340" aria-hidden="true"><circle cx="250" cy="250" r="170"/><path d="M250.00 194.00L298.50 222.00L298.50 278.00L250.00 306.00L201.50 278.00L201.50 222.00ZM250.00 194.00L449.19 309.00L442.19 321.12L243.00 206.12ZM298.50 222.00L298.50 452.00L284.50 452.00L284.50 222.00ZM298.50 278.00L99.31 393.00L92.31 380.88L291.50 265.88ZM250.00 306.00L50.81 191.00L57.81 178.88L257.00 293.88ZM201.50 278.00L201.50 48.00L215.50 48.00L215.50 278.00ZM201.50 222.00L400.69 107.00L407.69 119.12L208.50 234.12Z" fill="#fff"/></svg>Tranche</a>
- <nav aria-label="Main"><a href="./#how">How it works</a><a href="./#github">Compare</a><a href="./#start">Get started</a></nav>
+ <nav aria-label="Main"><a href="./#how">How it works</a><a href="./#github">Compare</a><a class="keep" href="labs.html">Labs</a><a href="./#start">Get started</a></nav>
 </header>
 <main id="main">
  <div class="top">

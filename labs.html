@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Tranche Labs: research on code review</title>
+<meta name="description" content="How do people review code now that AI writes so much of it? Tranche Labs studies real pull requests to find out.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Tranche Labs: research on code review">
+<meta property="og:description" content="How do people review code now that AI writes so much of it? Tranche Labs studies real pull requests to find out.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tranchehq.github.io/og.png">
+<meta property="og:url" content="https://tranchehq.github.io/labs.html">
+<link rel="canonical" href="https://tranchehq.github.io/labs.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--ink:#0b0b0b;--soft:#5c5c5c;--line:#e3e3e3;--pale:#f7f7f6;--hot:#e2470f;--gut:max(4.4vw,18px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:#fff;color:var(--ink);font:400 15px/1.65 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3{font-weight:400;letter-spacing:-.045em;text-wrap:balance}
+h1{font-size:clamp(34px,3.65vw,62px);line-height:1.04}
+h2{font-size:clamp(28px,3.1vw,46px);line-height:1.1}
+h3{font-size:clamp(22px,2vw,29px);line-height:1.2}
+p{color:var(--soft);text-wrap:pretty}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:10px;z-index:9}
+
+header{position:sticky;top:0;z-index:5;background:rgb(255 255 255/.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:32px;padding:0 var(--gut);height:60px}
+header a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+header a:hover{text-decoration:underline}
+.logo{gap:10px;font-weight:500;font-size:17px;letter-spacing:-.03em;margin-right:auto}
+.logo svg{width:24px;height:24px}
+nav{display:flex;gap:32px;font-size:14px}
+
+nav [aria-current]{text-decoration:underline;text-underline-offset:6px}
+
+body{min-height:100svh;display:flex;flex-direction:column}
+main{flex:1;padding:0 var(--gut)}
+.top{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px 7vw;align-items:end;padding:clamp(72px,11vw,170px) 0 clamp(56px,8vw,120px)}
+.top p{font-size:clamp(16px,1.25vw,18px)}
+h2{margin-bottom:clamp(24px,3vw,40px)}
+.papers li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:14px 6vw;padding:clamp(28px,3.4vw,48px) 0;border-block:1px solid var(--line)}
+.papers div{display:grid;gap:14px;max-width:46em}
+.tag{color:#b8360a;font-size:14px}
+.how{margin-top:clamp(72px,9vw,130px)}
+.how dl{border-top:1px solid var(--line)}
+.how dl div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);gap:6px 6vw;padding:22px 0;border-bottom:1px solid var(--line)}
+.how dd{color:var(--soft);max-width:62ch}
+.end{margin-top:clamp(80px,10vw,150px);border-top:1px solid var(--line);padding:26px var(--gut);display:flex;flex-wrap:wrap;gap:8px 32px;font-size:14px;align-items:center}
+.end span{margin-right:auto;color:var(--soft)}
+.end a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:860px){.top,.papers li,.how dl div{grid-template-columns:minmax(0,1fr)}nav{gap:24px}nav a:not(:last-child):not(.keep){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+ <a class="logo" href="./"><svg viewBox="80 80 340 340" aria-hidden="true"><circle cx="250" cy="250" r="170"/><path d="M250.00 194.00L298.50 222.00L298.50 278.00L250.00 306.00L201.50 278.00L201.50 222.00ZM250.00 194.00L449.19 309.00L442.19 321.12L243.00 206.12ZM298.50 222.00L298.50 452.00L284.50 452.00L284.50 222.00ZM298.50 278.00L99.31 393.00L92.31 380.88L291.50 265.88ZM250.00 306.00L50.81 191.00L57.81 178.88L257.00 293.88ZM201.50 278.00L201.50 48.00L215.50 48.00L215.50 278.00ZM201.50 222.00L400.69 107.00L407.69 119.12L208.50 234.12Z" fill="#fff"/></svg>Tranche</a>
+ <nav aria-label="Main"><a href="demo.html">Demo</a><a href="./#how">How it works</a><a href="./#teams">Teams</a><a class="keep" href="labs.html" aria-current="page">Labs</a><a href="https://github.com/tranchehq/tranche">GitHub</a></nav>
+</header>
+
+<main id="main">
+<div class="top">
+ <h1>Tranche Labs</h1>
+ <p>AI writes more and more code, and people still have to review it. We study real pull requests to see how that's going.</p>
+</div>
+
+<section>
+ <h2>Papers</h2>
+ <ol class="papers">
+  <li><span class="tag">Coming soon</span><div><h3>Approved, Then Changed: Code Added to AI Agent Pull Requests After Human Review</h3><p>Someone approves a pull request. Then more code goes in before it's merged. How often does that happen?</p><p>Agastya Munnangi</p></div></li>
+ </ol>
+</section>
+
+<section class="how">
+ <h2>How we work</h2>
+ <dl>
+  <div><dt>Plan first</dt><dd>We write down what we'll measure before we collect the full data. If the plan changes, we list the change and the reason.</dd></div>
+  <div><dt>Real data</dt><dd>We use real pull requests from public projects, not made-up ones.</dd></div>
+  <div><dt>Open to checking</dt><dd>Each paper comes with its data and code, so anyone can run the numbers again.</dd></div>
+ </dl>
+</section>
+</main>
+
+<footer class="end"><span>Tranche Labs</span><a href="./">Tranche</a><a href="https://github.com/tranchehq/tranche">GitHub</a><a href="https://www.linkedin.com/company/tranche-dev">LinkedIn</a></footer>
+</body>
+</html>
