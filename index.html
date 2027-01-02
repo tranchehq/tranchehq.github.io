@@ -86,7 +86,9 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
 .vs thead th{font-weight:500;padding-block:14px}
 
 .team{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px 6vw;align-items:center}
-.team .txt{padding:0}
+.team .txt{padding:0}.team .txt code{font:inherit;color:var(--ink);overflow-wrap:anywhere}
+.film{grid-column:1/-1;justify-self:center;width:100%;max-width:1000px;margin-top:clamp(16px,3vw,40px);font-size:13px;color:var(--soft)}
+.film img{display:block;width:100%;height:auto;margin-bottom:14px}
 .chat{border:1px solid var(--line)}
 .chat li{padding:18px 20px;border-bottom:1px solid var(--line);display:grid;gap:6px}
 .chat li:last-child{border:0;background:var(--pale)}
@@ -119,6 +121,8 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
  .card:nth-child(even) .pic{order:0}
  nav a:not(:last-child){display:none}
  .stage{min-height:38svh}
+ /* Too small to read on a phone. The text beside it says the same. */
+ .film{display:none}
  .vs thead{position:absolute;left:-999px}
  .vs tr,.vs th,.vs td{display:block;width:auto;border:0;padding:0}
  .vs tbody tr{display:grid;gap:12px;padding:22px 0;border-bottom:1px solid var(--line)}
@@ -232,12 +236,13 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
 </section>
 
 <section id="teams" class="team">
- <div class="txt"><h2>Review together, right on GitHub</h2><p>Share the plan as a comment on the pull request. Teammates reply to approve a piece or ask for changes, and the plan updates after every push. There's no server, API key or new account.</p><p><a href="https://github.com/tranchehq/tranche/blob/main/docs/github.md">Set it up for your team</a></p></div>
+ <div class="txt"><h2>Review together, right on GitHub</h2><p>Run <code>tranche setup owner/repo</code> once and merge the pull request it opens. From then on, every big pull request gets a comment with its pieces, split by file.</p><p>Teammates reply to approve a piece or ask for changes, and the plan updates after every push. They don't install anything, and there's no server, API key or new account.</p><p><a href="https://github.com/tranchehq/tranche/blob/main/docs/github.md">Set it up for your team</a></p></div>
  <ul class="chat">
   <li><b>To approve pieces 1 and 3</b><code>/tranche approve 1 3</code></li>
   <li><b>To ask for changes in piece 2</b><code>/tranche changes 2: max_length is skipped</code></li>
   <li><b>After the next push</b><span>Pieces 1 and 3 stay approved if Tranche finds no change in the files they use. Piece 2 shows only its new lines, with your note above them.</span></li>
  </ul>
+ <figure class="film"><img src="setup.svg" width="1000" height="570" loading="lazy" alt="Run tranche setup, merge the pull request it opens, and the next big pull request gets a comment that splits it into pieces your team can approve"><figcaption>The split is of a <a href="https://github.com/cloudflare/workers-sdk/pull/17742">real Cloudflare pull request</a>. The approvals are an example.</figcaption></figure>
 </section>
 
 <section class="start" id="start">
@@ -251,6 +256,7 @@ section{padding:clamp(72px,10vw,150px) var(--gut) 0}
    <li><span>Approve the pieces you've read</span><code>tranche approve https://github.com/owner/repo/pull/123 1 3</code></li>
    <li><span>Send one back</span><code>tranche changes https://github.com/owner/repo/pull/123 2 --note "why"</code></li>
    <li><span>Or have Claude fix it right away</span><code>tranche changes https://github.com/owner/repo/pull/123 2 --note "why" --fix</code></li>
+   <li><span>Or set it up for every big pull request in a repository</span><code>tranche setup owner/repo</code></li>
   </ol>
  </div>
 </section>
